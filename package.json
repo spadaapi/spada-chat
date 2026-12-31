@@ -1,0 +1,27 @@
+{
+  "name": "spada-chat",
+  "version": "1.0.0",
+  "private": false,
+  "description": "AI chat workspace with assistants marketplace, personal knowledge base and any OpenAI/Anthropic-compatible model endpoint.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "server.js",
+  "port": 8781,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai",
+    "open-source",
+    "spadaapi",
+    "openai-compatible",
+    "llm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/spadaapi/spada-chat"
+  }
+}
