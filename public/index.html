@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spada Chat · 多助手 AI 对话工作台</title>
+  <link rel="icon" href="assets/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="assets/spadaapi-mark.png" alt="spadaapi" class="brand-mark" />
+      <div class="brand-text">
+        <span class="brand-api">spadaapi</span>
+        <strong>Spada Chat</strong>
+      </div>
+    </div>
+
+    <button class="btn-new" id="btnNew">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      新建对话
+    </button>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="chat">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        对话
+      </button>
+      <button class="nav-item" data-view="agents">
+        <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        助手市场
+      </button>
+      <button class="nav-item" data-view="kb">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 7h2v13h-2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        知识库
+        <span class="nav-badge" id="kbCount">0</span>
+      </button>
+    </nav>
+
+    <div class="section-label">最近对话</div>
+    <div class="session-list" id="sessionList"></div>
+
+    <div class="sidebar-foot">
+      <div class="status-pill" id="statusPill"><i></i><span>演示模式</span></div>
+      <button class="icon-btn" id="btnOpenSettings" title="模型与接口设置">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.7-1.2-1.9-3.3-2 .8a7.4 7.4 0 0 0-2.6-1.5L14.2 3h-3.8l-.4 2.3a7.4 7.4 0 0 0-2.6 1.5l-2-.8-1.9 3.3 1.7 1.2a7.6 7.6 0 0 0 0 3l-1.7 1.2 1.9 3.3 2-.8a7.4 7.4 0 0 0 2.6 1.5l.4 2.3h3.8l.4-2.3a7.4 7.4 0 0 0 2.6-1.5l2 .8 1.9-3.3-1.7-1.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="chatTitle">新品上市文案策划</h1>
+        <span class="assistant-chip" id="assistantChip">通用助手</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="meta-chip" id="modelChip">model: gpt-4o-mini</span>
+        <span class="meta-chip" id="tempChip">temperature 0.7</span>
+        <button class="ghost-btn" id="btnExport">导出 Markdown</button>
+        <button class="ghost-btn" id="btnTopSettings">接口与模型</button>
+      </div>
+    </header>
+
+    <!-- Chat view -->
+    <section class="view active" id="view-chat">
+      <div class="messages" id="messages"></div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <textarea id="input" rows="1" placeholder="给 Spada Chat 发消息…（Enter 发送，Shift+Enter 换行）"></textarea>
+          <div class="composer-foot">
+            <div class="composer-left">
+              <span class="kb-hit" id="kbHit" hidden>知识库命中 <b>0</b> 段</span>
+              <span class="hint" id="modeHint">未配置接口时以演示模式回复</span>
+            </div>
+            <button class="send-btn" id="btnSend" title="发送">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12 20 4l-5 16-4-6-7-2Z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agents view -->
+    <section class="view" id="view-agents">
+      <div class="view-head">
+        <h2>助手市场</h2>
+        <p>选择一位预设助手，立即开始一段新的对话。</p>
+      </div>
+      <div class="agent-grid" id="agentGrid"></div>
+    </section>
+
+    <!-- Knowledge base view -->
+    <section class="view" id="view-kb">
+      <div class="view-head">
+        <h2>知识库</h2>
+        <p>上传或粘贴资料，对话时会自动检索最相关的片段送入模型上下文。</p>
+      </div>
+      <div class="kb-layout">
+        <div class="kb-add card">
+          <h3>添加资料</h3>
+          <input type="text" id="kbName" placeholder="资料名称（如：产品手册）" />
+          <textarea id="kbText" rows="9" placeholder="粘贴文本内容，或点击下方选择 .txt / .md / .csv 文件"></textarea>
+          <div class="kb-actions">
+            <label class="ghost-btn file-btn">选择文件<input type="file" id="kbFile" accept=".txt,.md,.markdown,.csv,.json" hidden /></label>
+            <button class="primary-btn" id="kbAdd">加入知识库</button>
+          </div>
+        </div>
+        <div class="kb-list card">
+          <h3>已索引资料</h3>
+          <div id="kbDocs"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-mask" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-label="模型与接口设置">
+    <div class="modal-head">
+      <div>
+        <h3>模型与接口设置</h3>
+        <p>兼容 OpenAI 与 Anthropic 协议，可接入任意第三方模型服务。</p>
+      </div>
+      <button class="icon-btn" id="btnCloseSettings">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span>接口地址 Base URL</span>
+        <input type="text" id="cfgBaseUrl" placeholder="https://spadaapi.com/v1" spellcheck="false" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>协议格式</span>
+          <select id="cfgApiStyle">
+            <option value="openai">OpenAI 兼容（/chat/completions）</option>
+            <option value="anthropic">Anthropic 兼容（/messages）</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>API Key</span>
+          <input type="password" id="cfgApiKey" placeholder="sk-…（仅保存在本机浏览器）" autocomplete="off" spellcheck="false" />
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field grow">
+          <span>模型名称</span>
+          <input type="text" id="cfgModel" placeholder="gpt-4o-mini / claude-sonnet-4-5" list="modelList" spellcheck="false" />
+          <datalist id="modelList"></datalist>
+        </label>
+        <button class="ghost-btn fetch-btn" id="btnFetchModels">拉取模型列表</button>
+      </div>
+      <div class="field-row three">
+        <label class="field">
+          <span>temperature <b id="lblTemp">0.7</b></span>
+          <input type="range" id="cfgTemperature" min="0" max="2" step="0.1" />
+        </label>
+        <label class="field">
+          <span>top_p <b id="lblTopP">1.0</b></span>
+          <input type="range" id="cfgTopP" min="0.1" max="1" step="0.05" />
+        </label>
+        <label class="field">
+          <span>最大输出 tokens</span>
+          <input type="number" id="cfgMaxTokens" min="256" max="32768" step="256" />
+        </label>
+      </div>
+      <label class="field">
+        <span>系统提示词</span>
+        <textarea id="cfgSystem" rows="3" placeholder="可选：设定助手的身份与回答风格"></textarea>
+      </label>
+      <div class="modal-msg" id="settingsMsg"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="btnTestConn">测试连接</button>
+      <div class="spacer"></div>
+      <button class="ghost-btn" id="btnResetCfg">恢复默认</button>
+      <button class="primary-btn" id="btnSaveCfg">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
